@@ -63,8 +63,7 @@ F:	net/9p/
 F:	test/py/tests/test_9p.py
 
 ACPI
-M:	Simon Glass <sjg@chromium.org>
-S:	Maintained
+S:	Orphan
 F:	board/emulation/configs/acpi.config
 F:	cmd/acpi.c
 F:	include/acpi/
@@ -77,8 +76,7 @@ S:	Maintained
 F:	drivers/net/phy/airoha/
 
 ALIST
-M:	Simon Glass <sjg@chromium.org>
-S:	Maintained
+S:	Orphan
 F:	include/alist.h
 F:	lib/alist.c
 F:	test/lib/alist.c
@@ -101,7 +99,7 @@ F:	drivers/pci/pcie_dw_amd.c
 ANDROID AB
 M:	Mattijs Korpershoek <mkorpershoek@kernel.org>
 R:	Igor Opaniuk <igor.opaniuk@gmail.com>
-R:	Sam Protsenko <semen.protsenko@linaro.org>
+R:	Sam Protsenko <joe.skb7@gmail.com>
 R:	Guillaume La Roque <glaroque@baylibre.com>
 S:	Maintained
 T:	git https://git.u-boot-project.org/u-boot/custodians/u-boot-dfu.git
@@ -586,7 +584,7 @@ F:	arch/arm/mach-s5pc1xx/
 F:	arch/arm/cpu/armv7/s5p-common/
 
 ARM SAMSUNG CLOCK
-M:	Sam Protsenko <semen.protsenko@linaro.org>
+M:	Sam Protsenko <joe.skb7@gmail.com>
 S:	Maintained
 F:	drivers/clk/exynos/clk-pll.c
 F:	drivers/clk/exynos/clk-pll.h
@@ -594,14 +592,14 @@ F:	drivers/clk/exynos/clk.c
 F:	drivers/clk/exynos/clk.h
 
 ARM SAMSUNG EXYNOS850 SOC
-M:	Sam Protsenko <semen.protsenko@linaro.org>
+M:	Sam Protsenko <joe.skb7@gmail.com>
 S:	Maintained
 F:	drivers/clk/exynos/clk-exynos850.c
 F:	drivers/phy/phy-exynos-usbdrd.c
 F:	drivers/pinctrl/exynos/pinctrl-exynos850.c
 
 ARM SAMSUNG SOC DRIVERS
-M:	Sam Protsenko <semen.protsenko@linaro.org>
+M:	Sam Protsenko <joe.skb7@gmail.com>
 S:	Maintained
 F:	doc/device-tree-bindings/soc/samsung/exynos-pmu.yaml
 F:	drivers/soc/samsung/*
@@ -820,7 +818,6 @@ S:	Maintained
 F:	drivers/spi/spi-aspeed-smc.c
 
 BINMAN
-M:	Simon Glass <sjg@chromium.org>
 M:	Alper Nebi Yasak <alpernebiyasak@gmail.com>
 S:	Maintained
 F:	doc/develop/binman_tests.rst
@@ -836,8 +833,7 @@ F:	include/blkmap.h
 F:	test/dm/blkmap.c
 
 BOOTSTD
-M:	Simon Glass <sjg@chromium.org>
-S:	Maintained
+S:	Orphan
 F:	boot/bootdev*.c
 F:	boot/bootflow.c
 F:	boot/bootmeth*.c
@@ -871,8 +867,7 @@ F:	fs/btrfs/
 F:	include/btrfs.h
 
 BUILDMAN
-M:	Simon Glass <sjg@chromium.org>
-S:	Maintained
+S:	Orphan
 F:	tools/buildman/
 
 CAAM
@@ -902,7 +897,6 @@ F:	drivers/clk/
 F:	drivers/clk/imx/
 
 CPU
-M:	Simon Glass <sjg@chromium.org>
 M:	Hou Zhiqiang <Zhiqiang.Hou@nxp.com>
 S:	Maintained
 F:	cmd/cpu.c
@@ -940,15 +934,13 @@ F:	include/linux/usb/ch9.h
 F:	include/linux/usb/gadget.h
 
 DRIVER MODEL
-M:	Simon Glass <sjg@chromium.org>
-S:	Maintained
+S:	Orphan
 T:	git https://git.u-boot-project.org/u-boot/custodians/u-boot-dm.git
 F:	drivers/core/
 F:	include/dm/
 F:	test/dm/
 
 EFI CLIENT
-M:	Simon Glass <sjg@chromium.org>
 M:	Heinrich Schuchardt <xypron.glpk@gmx.de>
 S:	Maintained
 W:	https://docs.u-boot-project.org/en/latest/develop/uefi/u-boot_on_efi.html
@@ -1006,8 +998,7 @@ F:	tools/env*
 F:	tools/mkenvimage.c
 
 ENVIRONMENT AS TEXT
-M:	Simon Glass <sjg@chromium.org>
-S:	Maintained
+S:	Orphan
 F:	doc/usage/environment.rst
 F:	scripts/env2string.awk
 
@@ -1021,8 +1012,7 @@ F:	include/erofs.h
 F:	test/py/tests/test_fs/test_erofs.py
 
 EVENTS
-M:	Simon Glass <sjg@chromium.org>
-S:	Maintained
+S:	Orphan
 F:	cmd/event.c
 F:	common/event.c
 F:	include/event.h
@@ -1048,13 +1038,28 @@ F:	cmd/fastboot.c
 F:	doc/android/fastboot*.rst
 F:	include/fastboot.h
 F:	include/fastboot-internal.h
+F:	include/image-sparse.h
 F:	include/net/fastboot_tcp.h
 F:	include/net/fastboot_udp.h
 F:	drivers/fastboot/
 F:	drivers/usb/gadget/f_fastboot.c
+F:	lib/image-sparse.c
 F:	net/fastboot_tcp.c
 F:	net/fastboot_udp.c
 F:	test/dm/fastboot.c
+
+FIRMWARE HANDOFF AND BLOBLIST
+M:	Raymond Mao <raymondmaoca@gmail.com>
+S:	Maintained
+F:	arch/arm/lib/xferlist.c
+F:	arch/arm/lib/xferlist.h
+F:	cmd/bloblist.c
+F:	common/bloblist.c
+F:	doc/develop/bloblist.rst
+F:	doc/develop/pytest/test_fw_handoff.rst
+F:	include/bloblist.h
+F:	test/common/bloblist.c
+F:	test/py/tests/test_fw_handoff.py
 
 FPGA
 M:	Michal Simek <michal.simek@amd.com>
@@ -1066,8 +1071,7 @@ F:	include/fpga.h
 F:	test/dm/fpga.c
 
 FLATTENED DEVICE TREE
-M:	Simon Glass <sjg@chromium.org>
-S:	Maintained
+S:	Orphan
 T:	git https://git.u-boot-project.org/u-boot/custodians/u-boot-fdt.git
 F:	lib/fdtdec*
 F:	lib/libfdt/
@@ -1148,8 +1152,7 @@ T:	git https://git.u-boot-project.org/u-boot/custodians/u-boot-i2c.git
 F:	drivers/i2c/
 
 I3C
-M:	Dinesh <dinesh.maniyam@altera.com>
-S:	Maintained
+S:	Orphan
 T:	git https://git.u-boot-project.org/u-boot/u-boot.git
 F:	cmd/i3c.c
 F:	drivers/i3c/
@@ -1170,8 +1173,7 @@ F:	doc/kwboot.1
 F:	tools/kwb*
 
 LOGGING
-M:	Simon Glass <sjg@chromium.org>
-S:	Maintained
+S:	Orphan
 T:	git https://git.u-boot-project.org/u-boot/u-boot.git
 F:	common/log*
 F:	cmd/log.c
@@ -1208,8 +1210,7 @@ S:	Maintained
 F:	lib/mbedtls/
 
 MEMBUF
-M:	Simon Glass <sjg@chromium.org>
-S:	Maintained
+S:	Orphan
 T:	git https://git.u-boot-project.org/u-boot/u-boot.git
 F:	include/membuf.h
 F:	lib/membuf.c
@@ -1399,8 +1400,7 @@ F:	configs/o4-imx6ull-nano_defconfig
 F:	include/configs/o4-imx6ull-nano.h
 
 PATMAN
-M:	Simon Glass <sjg@chromium.org>
-S:	Maintained
+S:	Orphan
 F:	tools/patman/
 
 PCI
@@ -1568,12 +1568,9 @@ F:	cmd/rockusb.c
 F:	doc/README.rockusb
 
 SANDBOX
-M:	Simon Glass <sjg@chromium.org>
+M:	Tom Rini <trini@konsulko.com>
 S:	Maintained
-F:	arch/sandbox/
-F:	configs/sandbox*
-F:	drivers/*/*sandbox*.c
-F:	include/dt-bindings/*/sandbox*.h
+N:	sandbox
 F:	include/os.h
 
 SCMI
@@ -1823,8 +1820,7 @@ F:	common/spl/spl_ufs.c
 F:	drivers/ufs/
 
 UPL
-M:	Simon Glass <sjg@chromium.org>
-S:	Maintained
+S:	Orphan
 T:	git https://git.u-boot-project.org/u-boot/custodians/u-boot-dm.git
 F:	boot/upl*
 F:	cmd/upl.c
@@ -1872,8 +1868,7 @@ S:	Maintained
 F:	test/lib/uuid.c
 
 VBE
-M:	Simon Glass <sjg@chromium.org>
-S:	Maintained
+S:	Orphan
 F:	boot/vbe*
 F:	include/vbe.h
 
@@ -1902,7 +1897,6 @@ F:	drivers/watchdog/
 F:	include/watchdog*.h
 
 X86
-M:	Simon Glass <sjg@chromium.org>
 M:	Bin Meng <bmeng.cn@gmail.com>
 S:	Maintained
 T:	git https://git.u-boot-project.org/u-boot/custodians/u-boot-x86.git

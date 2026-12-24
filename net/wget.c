@@ -50,8 +50,10 @@ static inline int store_block(uchar *src, unsigned int offset, unsigned int len)
 	ulong store_addr = image_load_addr + offset;
 	uchar *ptr;
 
-	// Avoid overflow
-	if (wget_info->buffer_size && wget_info->buffer_size < offset + len)
+	/* Compare without wrapping the 32-bit offset and length. */
+	if (wget_info->buffer_size &&
+	    (offset > wget_info->buffer_size ||
+	     len > wget_info->buffer_size - offset))
 		return -1;
 	if (CONFIG_IS_ENABLED(LMB) && wget_info->set_bootdev) {
 		if (store_addr < image_load_addr ||
@@ -146,7 +148,7 @@ static void tcp_stream_on_rcv_nxt_update(struct tcp_stream *tcp, u32 rx_bytes)
 			goto end;
 
 		if (!wget_info->silent)
-			printf("ERROR: misssed HTTP header\n");
+			printf("ERROR: missed HTTP header\n");
 		tcp_stream_close(tcp);
 		goto end;
 	}
