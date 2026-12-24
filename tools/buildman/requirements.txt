@@ -1,2 +1,2 @@
-filelock==3.20.3
+filelock==4.4.1
 importlib_resources==6.5.2

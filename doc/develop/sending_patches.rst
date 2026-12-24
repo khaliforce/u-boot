@@ -184,6 +184,45 @@ General Patch Submission Rules
   cases, you did something wrong if your patch exceeds this limit. Think again
   if you should not split it into separate logical parts.
 
+* If sending patches through your mail server is broken, doesn't work at all or
+  is not possible, consider using `b4's web endpoint <b4-web-endpoint-link_>`_.
+  It will allow you to send patches without using your mail server. A notable
+  example is `Amazon Web Services' Simple E-mail Service (AWS SES)
+  <aws-ses-sendrawemail-message-id-link_>`_. It modifies the Message-ID header
+  and your individual patches don't point back to the cover letter and vice
+  versa.
+
+.. _aws-ses-sendrawemail-message-id-link:
+   https://docs.aws.amazon.com/ses/latest/APIReference/API_SendRawEmail.html#:~:text=Amazon%20SES%20automatically%20applies%20its%20own%20Message%2DID
+
+.. _b4-web-endpoint-link:
+   https://b4.docs.kernel.org/en/latest/contributor/send.html#authenticating-with-the-web-submission-endpoint
+
+Tips for creating patch series
+------------------------------
+
+A series of related patches can be sent as a "patch series", as described
+above. Individual patches should be small and self-contained. Likewise,
+this also applies to each "patch series". Keep the following in mind:
+
+* large series are harder to review. Maintainers are busy and may postpone
+  large reviews, whereas smaller reviews are more easily accommodated.
+
+* bug fixes should not be part of a larger series, so that the fixes can
+  get reviewed and merged quickly.
+
+* tools like ``b4`` and ``patman`` send the entire patch series to all
+  reviewers, even though individual reviews may only care about some parts.
+  Filtering out the relevant parts takes time away from actual reviews.
+
+Therefore large series should be broken into smaller sub-series, for example by
+subsystem (clock, pinctrl, reset, etc.). This allows better targeting of only
+the relevant reviewers for each sub-series. Finding the right granularity can
+be difficult, but when in doubt, aim for smaller changes.
+
+Overall, the goal is to make changes easily understood by reviewers, as well
+as the next person who works on the code.
+
 Attributing Code, Copyrights, Signing
 -------------------------------------
 
