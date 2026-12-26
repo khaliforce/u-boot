@@ -13,6 +13,12 @@
 
 #include <cpu.h>
 #include <dm.h>
+#if CONFIG_IS_ENABLED(MQPRO_BOOTLOG)
+#include <mqpro_bootlog.h>
+#include <lmb.h>
+#include <bootm.h>
+#include <cpu_func.h>
+#endif
 #include <fdt_support.h>
 #include <fdtdec.h>
 #include <init.h>
@@ -140,9 +146,111 @@ int dram_init_banksize(void)
 	return fdtdec_setup_memory_banksize();
 }
 
+#if CONFIG_IS_ENABLED(MQPRO_BOOTLOG)
+static struct mqpro_log *bootlog;
+static bool recording;
+
+/* Only accept a fresh handoff from the MQ Pro firmware DT. */
+static struct mqpro_log *mqpro_opensbi_log(const void *fdt)
+{
+	const fdt32_t *prop;
+	struct mqpro_log *log;
+	phys_addr_t addr = 0x4c000000;
+	int chosen, len;
+
+	chosen = fdt_path_offset(fdt, "/chosen");
+	if (chosen < 0)
+		return NULL;
+	prop = fdt_getprop(fdt, chosen, "widora,mqpro-bootlog", &len);
+	if (!prop || len != 3 * sizeof(*prop) ||
+	    fdt32_to_cpu(prop[0]) != addr ||
+	    fdt32_to_cpu(prop[1]) != MQPRO_LOG_SIZE ||
+	    fdt32_to_cpu(prop[2]) != 1)
+		return NULL;
+
+	if (lmb_alloc_mem(LMB_MEM_ALLOC_ADDR, 0, &addr, MQPRO_LOG_SIZE,
+			  LMB_NOOVERWRITE))
+		return NULL;
+
+	log = (struct mqpro_log *)(uintptr_t)addr;
+	if (log->sig != MQPRO_LOG_SIG || log->size > sizeof(log->data) ||
+	    log->start >= sizeof(log->data) ||
+	    (log->size < sizeof(log->data) && log->start != log->size))
+		mqpro_log_init(log);
+
+	return log;
+}
+
+int board_early_init_r(void)
+{
+	phys_addr_t addr;
+
+	bootlog = mqpro_opensbi_log(gd->fdt_blob);
+	if (!bootlog) {
+		if (lmb_alloc_mem(LMB_MEM_ALLOC_ANY, MQPRO_LOG_SIZE, &addr,
+				  MQPRO_LOG_SIZE, LMB_NOOVERWRITE))
+			return 0;
+
+		bootlog = (struct mqpro_log *)(uintptr_t)addr;
+		memset(bootlog, 0, sizeof(*bootlog));
+		mqpro_log_init(bootlog);
+	}
+
+	recording = true;
+	return 0;
+}
+
+void mqpro_bootlog_putc(char ch)
+{
+	if (recording)
+		mqpro_log_append(bootlog, ch);
+}
+
+void mqpro_bootlog_stop(void)
+{
+	if (!recording)
+		return;
+	recording = false;
+	flush_dcache_range((ulong)bootlog, (ulong)bootlog + sizeof(*bootlog));
+}
+
+/* GRUB still writes to the EFI console after the DT fixup. */
+void board_quiesce_devices(void)
+{
+	mqpro_bootlog_stop();
+}
+
+static void mqpro_bootlog_fixup(void *blob)
+{
+	const char *compat = "ramoops";
+	struct fdt_memory region;
+	int node;
+
+	if (!bootlog || fdt_node_offset_by_compatible(blob, -1, compat) >= 0)
+		return;
+
+	region.start = (uintptr_t)bootlog;
+	region.end = region.start + sizeof(*bootlog) - 1;
+	if (fdtdec_add_reserved_memory(blob, "ramoops", &region, &compat,
+				       1, NULL, 0))
+		return;
+
+	node = fdt_node_offset_by_compatible(blob, -1, compat);
+	if (node >= 0 && fdt_setprop_u32(blob, node, "console-size",
+					 sizeof(*bootlog)))
+		fdt_del_node(blob, node);
+}
+#endif
+
 int ft_board_setup(void *blob, struct bd_info *bd)
 {
-	return fdt_fixup_memory(blob, gd->ram_base, gd->ram_size);
+	int ret = fdt_fixup_memory(blob, gd->ram_base, gd->ram_size);
+
+#if CONFIG_IS_ENABLED(MQPRO_BOOTLOG)
+	if (!ret)
+		mqpro_bootlog_fixup(blob);
+#endif
+	return ret;
 }
 #endif
 

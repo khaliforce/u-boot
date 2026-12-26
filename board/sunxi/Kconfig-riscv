@@ -9,6 +9,14 @@ config MANGOPI_MQ_PRO
 	  Select the MangoPi MQ Pro board with an Allwinner D1 CPU.
 	  Use the board DRAM settings and firmware device tree.
 
+config MQPRO_BOOTLOG
+	bool "Keep late MQ Pro UART output for Linux pstore"
+	depends on MANGOPI_MQ_PRO && LMB && OF_BOARD_SETUP && !SERIAL_PUTS
+	select BOARD_EARLY_INIT_R
+	help
+	  Keep late UART output, including GRUB via the EFI console, in
+	  64 KiB of RAM. Stop at OS handoff or the U-Boot prompt.
+
 config SYS_CPU
 	default "c906"
 

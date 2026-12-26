@@ -14,6 +14,9 @@
 #include <command.h>
 #include <console.h>
 #include <env.h>
+#if CONFIG_IS_ENABLED(MQPRO_BOOTLOG)
+#include <mqpro_bootlog.h>
+#endif
 #include <fdtdec.h>
 #include <init.h>
 #include <net.h>
@@ -83,6 +86,9 @@ void main_loop(void)
 		panic("Failed to boot");
 	}
 
+#if CONFIG_IS_ENABLED(MQPRO_BOOTLOG)
+	mqpro_bootlog_stop();
+#endif
 	cli_loop();
 
 	panic("No CLI available");

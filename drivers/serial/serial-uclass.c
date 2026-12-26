@@ -7,6 +7,9 @@
 
 #include <config.h>
 #include <dm.h>
+#if CONFIG_IS_ENABLED(MQPRO_BOOTLOG)
+#include <mqpro_bootlog.h>
+#endif
 #include <env_internal.h>
 #include <errno.h>
 #include <malloc.h>
@@ -264,6 +267,11 @@ static void _serial_putc(struct udevice *dev, char ch)
 	do {
 		err = ops->putc(dev, ch);
 	} while (err == -EAGAIN);
+
+#if CONFIG_IS_ENABLED(MQPRO_BOOTLOG)
+	if (!err && (gd->flags & GD_FLG_RELOC) && dev == gd->cur_serial_dev)
+		mqpro_bootlog_putc(ch);
+#endif
 
 	if (IS_ENABLED(CONFIG_CONSOLE_FLUSH_ON_NEWLINE) && ch == '\n')
 		_serial_flush(dev);

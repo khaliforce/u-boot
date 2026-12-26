@@ -7,3 +7,12 @@
 &mmc1 {
 	status = "disabled";
 };
+
+#ifdef CONFIG_MQPRO_BOOTLOG
+/ {
+	chosen {
+		/* Address, size, ready flag set by OpenSBI for this boot. */
+		widora,mqpro-bootlog = <0x4c000000 0x10000 0>;
+	};
+};
+#endif
