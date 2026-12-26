@@ -5,6 +5,7 @@
 #include <linux/types.h>
 
 /* Linux fs/pstore/ram_core.c, console zone without ECC. */
+#define MQPRO_LOG_ADDR 0x4c000000UL
 #define MQPRO_LOG_SIZE 0x10000
 /* Linux fs/pstore/ram_core.c: PERSISTENT_RAM_SIG ("DBGC" in little-endian memory). */
 #define MQPRO_LOG_SIG  0x43474244

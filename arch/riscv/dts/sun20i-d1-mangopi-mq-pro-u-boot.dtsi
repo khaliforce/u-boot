@@ -13,6 +13,9 @@
 	chosen {
 		/* Address, size, ready flag set by OpenSBI for this boot. */
 		widora,mqpro-bootlog = <0x4c000000 0x10000 0>;
+#ifdef CONFIG_SPL_MQPRO_BOOTLOG
+		widora,mqpro-spl-log-size = <0>;
+#endif
 	};
 };
 #endif

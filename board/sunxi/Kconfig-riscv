@@ -17,6 +17,14 @@ config MQPRO_BOOTLOG
 	  Keep late UART output, including GRUB via the EFI console, in
 	  64 KiB of RAM. Stop at OS handoff or the U-Boot prompt.
 
+config SPL_MQPRO_BOOTLOG
+	bool "Include SPL UART output in the MQ Pro boot log"
+	depends on MQPRO_BOOTLOG && SPL_OPENSBI && SPL_SERIAL
+	default y
+	help
+	  Keep the last 4 KiB of SPL UART output in SRAM. Pass the log
+	  to a compatible OpenSBI in DRAM before entering the firmware.
+
 config SYS_CPU
 	default "c906"
 

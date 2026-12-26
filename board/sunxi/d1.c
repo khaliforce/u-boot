@@ -92,6 +92,69 @@ unsigned long spl_mmc_get_uboot_raw_sector(struct mmc *mmc,
 }
 
 #if defined(CONFIG_XPL_BUILD)
+#if CONFIG_IS_ENABLED(MQPRO_BOOTLOG)
+/* The D1 SPL BSS lives in DRAM. Keep early state in the loaded SRAM image. */
+static struct {
+	u32 next;
+	u32 used;
+	u8 data[4096];
+} spl_log __section(".data") = {};
+
+static fdt32_t *spl_log_size;
+
+void mqpro_bootlog_putc(char ch)
+{
+	spl_log.data[spl_log.next++] = ch;
+	if (spl_log.next == sizeof(spl_log.data))
+		spl_log.next = 0;
+	if (spl_log.used < sizeof(spl_log.data))
+		spl_log.used++;
+}
+
+static void mqpro_spl_log_setup(void *fdt, const struct ram_info *info)
+{
+	const fdt32_t *prop;
+	fdt32_t *size;
+	int chosen, len;
+
+	if (info->base != CFG_SYS_SDRAM_BASE ||
+	    info->size < MQPRO_LOG_ADDR - CFG_SYS_SDRAM_BASE + MQPRO_LOG_SIZE)
+		return;
+
+	chosen = fdt_path_offset(fdt, "/chosen");
+	if (chosen < 0)
+		return;
+
+	prop = fdt_getprop(fdt, chosen, "widora,mqpro-bootlog", &len);
+	if (!prop || len != 3 * sizeof(*prop) ||
+	    fdt32_to_cpu(prop[0]) != MQPRO_LOG_ADDR ||
+	    fdt32_to_cpu(prop[1]) != MQPRO_LOG_SIZE || prop[2])
+		return;
+
+	size = fdt_getprop_w(fdt, chosen, "widora,mqpro-spl-log-size", &len);
+	if (size && len == sizeof(*size) && !*size)
+		spl_log_size = size;
+}
+
+void spl_board_prepare_for_boot(void)
+{
+	struct mqpro_log *log = (void *)MQPRO_LOG_ADDR;
+	u32 tail = spl_log.used - spl_log.next;
+
+	if (!spl_log_size || !spl_log.used)
+		return;
+
+	memset(log, 0, sizeof(*log));
+	mqpro_log_init(log);
+	memcpy(log->data, spl_log.data + spl_log.next, tail);
+	memcpy(log->data + tail, spl_log.data, spl_log.next);
+	log->start = spl_log.used;
+	log->size = spl_log.used;
+	flush_dcache_range(MQPRO_LOG_ADDR, MQPRO_LOG_ADDR + MQPRO_LOG_SIZE);
+	*spl_log_size = cpu_to_fdt32(spl_log.used);
+}
+#endif
+
 int spl_board_init_f(void)
 {
 	struct udevice *dev;
@@ -129,6 +192,11 @@ void spl_perform_board_fixups(struct spl_image_info *image)
 	ret = fdt_fixup_memory(image->fdt_addr, info.base, info.size);
 	if (ret)
 		panic("Failed to update memory DT\n");
+
+#if CONFIG_IS_ENABLED(MQPRO_BOOTLOG)
+	if (image->os == IH_OS_OPENSBI)
+		mqpro_spl_log_setup(image->fdt_addr, &info);
+#endif
 }
 #else
 int board_init(void)
@@ -155,7 +223,7 @@ static struct mqpro_log *mqpro_opensbi_log(const void *fdt)
 {
 	const fdt32_t *prop;
 	struct mqpro_log *log;
-	phys_addr_t addr = 0x4c000000;
+	phys_addr_t addr = MQPRO_LOG_ADDR;
 	int chosen, len;
 
 	chosen = fdt_path_offset(fdt, "/chosen");

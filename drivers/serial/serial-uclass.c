@@ -269,7 +269,8 @@ static void _serial_putc(struct udevice *dev, char ch)
 	} while (err == -EAGAIN);
 
 #if CONFIG_IS_ENABLED(MQPRO_BOOTLOG)
-	if (!err && (gd->flags & GD_FLG_RELOC) && dev == gd->cur_serial_dev)
+	if (!err && dev == gd->cur_serial_dev &&
+	    (IS_ENABLED(CONFIG_SPL_BUILD) || (gd->flags & GD_FLG_RELOC)))
 		mqpro_bootlog_putc(ch);
 #endif
 
